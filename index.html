@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Thiệp Chúc Mừng Sinh Nhật</title>
+  <style>
+    :root{
+      --red:#b5001a;
+      --black:#0a0a0a;
+      --gold:#d4af37;
+      --gold-soft:#e6c766;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 70% -10%, rgba(212,175,55,.15), transparent 60%),
+                  radial-gradient(900px 500px at -10% 110%, rgba(181,0,26,.18), transparent 60%),
+                  var(--black);
+      color:#f6f6f6;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    .wrap{flex:1; display:flex; align-items:center; justify-content:center; padding:12px;}
+
+    #fx{position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .5s ease; z-index:30;}
+
+    .book{position:relative; width:100%; max-width:900px; aspect-ratio: 3/2; perspective:2000px;}
+    .stage{position:absolute; inset:0; border-radius:16px;}
+
+    .cover{position:absolute; inset:0; transform-origin:left center; transform:rotateY(0); transition:transform 1.2s ease; z-index:5;
+      background: linear-gradient(135deg,#120a0b,#1c1a1a 35%,#111);
+      border:1px solid rgba(212,175,55,.35); border-radius:16px;
+    }
+    .cover::after{content:""; position:absolute; inset:8px; border:2px solid var(--gold); border-radius:12px;}
+
+    .spread{position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; border-radius:16px; overflow:hidden;}
+    .page{background:#141414; border:1px solid rgba(212,175,55,.18); display:flex; align-items:center; justify-content:center; padding:10px;}
+
+    .hbd{font-size: clamp(32px,6vw,72px); color:var(--gold); text-align:center;}
+    .sub{font-size:clamp(14px,3.5vw,22px); text-align:center;}
+    .cake{width:clamp(120px,35vw,220px); margin-bottom:10px;}
+
+    .actions{margin:20px 0; display:flex; justify-content:center; gap:12px;}
+    button{padding:10px 16px; border-radius:999px; border:none; font-size:clamp(14px,4vw,18px);
+      background:linear-gradient(180deg,var(--red),#7a0012); color:#fff;}
+    .ghost{background:transparent; border:1px solid var(--gold); color:var(--gold);}
+
+    .book.open .cover{transform:rotateY(-160deg);}
+
+    .bless{font-size:clamp(16px,4.5vw,20px); line-height:1.3; max-width:95%; margin:0 auto;}
+    .bless h3{font-size:clamp(18px,5vw,26px); color:var(--gold); margin:0 0 6px;}
+    .sign{text-align:right; color:var(--gold-soft); margin-top:8px;}
+
+    @media (max-width:640px){
+      .book{aspect-ratio:3/4;}
+      .spread{grid-template-columns:1fr; grid-template-rows:1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="wrap">
+    <div class="book" id="book">
+      <div class="spread stage">
+        <div class="page">
+          <div>
+            <svg class="cake" viewBox="0 0 200 200"><rect x="35" y="95" width="130" height="70" rx="14" fill="#d4af37"/><rect x="50" y="75" width="100" height="30" rx="12" fill="#b5001a"/><circle cx="100" cy="60" r="14" fill="#fff"/><rect x="96" y="35" width="8" height="22" fill="#b5001a"/><path d="M100 25 q-6 8 0 16 q6-8 0-16z" fill="#d4af37"/></svg>
+            <div class="hbd">Happy Birthday</div>
+            <div class="sub">Chúc mừng sinh nhật!</div>
+          </div>
+        </div>
+        <div class="page">
+          <div class="bless">
+            <h3>(Lời chúc)</h3>
+            <p><strong>Gửi cô gái Bùi Như Quỳnh!</strong></p>
+            <p>Thêm một tuổi mới, chúc em đủ niềm vui để mỉm cười,</p>
+            <p>đủ may mắn để an yên,</p>
+            <p>và đủ dịu dàng để người khác chẳng còn thấy em khó tính nữa.</p>
+            <p class="sign">– PĐT&gt;</p>
+          </div>
+        </div>
+      </div>
+      <div class="cover stage">
+        <div>
+          <svg class="cake" viewBox="0 0 200 200"><rect x="35" y="95" width="130" height="70" rx="14" fill="#d4af37"/><rect x="50" y="75" width="100" height="30" rx="12" fill="#b5001a"/><circle cx="100" cy="60" r="14" fill="#fff"/><rect x="96" y="35" width="8" height="22" fill="#b5001a"/><path d="M100 25 q-6 8 0 16 q6-8 0-16z" fill="#d4af37"/></svg>
+          <div class="hbd">Happy Birthday</div>
+          <div class="sub">Tone đỏ – đen – vàng sang trọng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="openBtn">Mở thiệp</button>
+    <button id="soundBtn" class="ghost">🔊 Âm nhạc</button>
+  </div>
+  <audio id="music" src="happy.mp3"></audio>
+  <script>
+    const music=document.getElementById('music');
+    const soundBtn=document.getElementById('soundBtn');
+    let muted=false;
+    soundBtn.addEventListener('click',()=>{muted=!muted;music.muted=muted;soundBtn.textContent=muted?'🔇 Âm nhạc':'🔊 Âm nhạc'});
+    function playMusic(){if(music.paused){music.currentTime=0;music.play().catch(()=>{});}}
+    const book=document.getElementById('book');
+    document.getElementById('openBtn').addEventListener('click',()=>{book.classList.add('open');playMusic();fireworks.start();setTimeout(()=>fireworks.stop(),6000);},{once:true});
+
+    const fx=document.getElementById('fx');
+    const fireworks=(function(){const c=fx,ctx=c.getContext('2d');let w,h,raf,running=false;const px=window.devicePixelRatio||1;const PART=[];function resize(){w=c.width=innerWidth*px;h=c.height=innerHeight*px;}window.addEventListener('resize',resize);resize();function burst(){const cx=Math.random()*w,cy=Math.random()*h*0.5;const colors=['#ffd56f','#e21d2f','#ff6b6b','#d4af37'];for(let i=0;i<80;i++){const a=Math.random()*Math.PI*2,s=2+Math.random()*3;PART.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:60+Math.random()*40,c:colors[Math.floor(Math.random()*colors.length)],r:1+Math.random()*2});}}function tick(){ctx.clearRect(0,0,w,h);for(let i=PART.length-1;i>=0;i--){const p=PART[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.life--;if(p.life<=0){PART.splice(i,1);continue;}ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r*px,0,2*Math.PI);ctx.fill();}if(running){raf=requestAnimationFrame(tick);}if(Math.random()<0.04)burst();}return{start(){if(running)return;running=true;fx.style.opacity=1;burst();tick();},stop(){running=false;fx.style.opacity=0;cancelAnimationFrame(raf);PART.length=0;ctx.clearRect(0,0,w,h);}}})();
+  </script>
+</body>
+</html>
